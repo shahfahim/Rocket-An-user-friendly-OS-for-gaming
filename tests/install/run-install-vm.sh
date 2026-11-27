@@ -24,7 +24,7 @@ display=(-display gtk)
 boot=()
 [[ $iso != --disk-only ]] && boot=(-cdrom "$iso")
 
-exec qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -m 6G -smp 4 \
+exec qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -m 4G -smp 4 \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
     -drive if=pflash,format=raw,file="$vars" \
     -drive file="$disk",format=raw,if=none,id=d0 -device nvme,drive=d0,serial=rocket0 \
