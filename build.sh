@@ -71,6 +71,7 @@ build_iso() {
     echo "==> Building ISO"
     rm -rf "$ROCKET_WORK/work" "$ROCKET_WORK/iso-out"
     mkarchiso -v -w "$ROCKET_WORK/work" -o "$ROCKET_WORK/iso-out" "$SRC/iso"
+    check_links "$ROCKET_WORK/work/x86_64/airootfs" /usr/bin/calamares /usr/bin/sddm /usr/bin/plasmashell
     # build.ps1 copies the ISO to out/ from the Windows side (large /mnt writes can fail).
     (cd "$ROCKET_WORK/iso-out" && sha256sum RocketOS-*.iso > SHA256SUMS)
     echo "==> Done: $(ls "$ROCKET_WORK"/iso-out/RocketOS-*.iso)"

@@ -256,3 +256,22 @@ def test_grub_setup_permissions():
 def test_post_install_keeps_grub_setup_for_later():
     # rocket-post-install runs first and must not delete the grub script.
     assert "rocket-grub-setup" not in POST.read_text()
+
+
+# --- Task 8 findings: installer must actually run ---
+
+def test_calamares_built_locally_from_aur_recipe():
+    pkgbuild = (REPO / "packages/calamares/PKGBUILD").read_text()
+    assert re.search(r'^_pkgname="?calamares"?$', pkgbuild, re.M)
+    assert re.search(r'^pkgname="?\$_pkgname"?$', pkgbuild, re.M)
+    assert "-DWITH_QT6=ON" in pkgbuild
+
+
+@pytest.mark.parametrize("tool", ["rsync", "squashfs-tools", "ntfsprogs", "cryptsetup", "python"])
+def test_installer_runtime_tools_in_image(tool):
+    from conftest import read_packages
+    assert tool in read_packages()
+
+
+def test_keyboard_module_needs_no_aur_ckbcomp():
+    assert "convertedKeymapPath" not in load(MODS / "keyboard.conf")

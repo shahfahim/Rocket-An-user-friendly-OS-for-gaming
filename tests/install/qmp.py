@@ -3,7 +3,7 @@
 
 Usage:
   qmp.py shot <out.png>          screenshot
-  qmp.py click <x> <y>           left click at screen pixel (needs usb-tablet)
+  qmp.py click|dclick <x> <y>    (double) left click at screen pixel (needs usb-tablet)
   qmp.py type <text>             type ASCII text
   qmp.py key <combo>             e.g. ret, tab, ctrl-alt-t, meta_l
   qmp.py quit                    power off the VM
@@ -73,15 +73,16 @@ def main(argv):
     op = argv[1]
     if op == "shot":
         q.cmd("screendump", filename=argv[2], format="png")
-    elif op == "click":
+    elif op in ("click", "dclick"):
         w, h = screen_size(q)
         x, y = int(argv[2]), int(argv[3])
         ax, ay = x * 0x7FFF // (w - 1), y * 0x7FFF // (h - 1)
         q.cmd("input-send-event", events=[
             {"type": "abs", "data": {"axis": "x", "value": ax}},
             {"type": "abs", "data": {"axis": "y", "value": ay}}])
-        for down in (True, False):
-            q.cmd("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
+        for _ in range(2 if op == "dclick" else 1):
+            for down in (True, False):
+                q.cmd("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
     elif op == "type":
         for ch in " ".join(argv[2:]):
             q.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in keys_for(ch)])

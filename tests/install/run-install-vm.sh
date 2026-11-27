@@ -29,7 +29,7 @@ exec qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -m 6G -smp 4 \
     -drive if=pflash,format=raw,file="$vars" \
     -drive file="$disk",format=raw,if=none,id=d0 -device nvme,drive=d0,serial=rocket0 \
     "${boot[@]}" \
-    -vga virtio -device qemu-xhci -device usb-tablet -device usb-kbd \
+    -vga std -device qemu-xhci -device usb-tablet -device usb-kbd \
     -nic user,model=virtio-net-pci \
     -serial file:"$state/serial.log" \
     -qmp unix:"$state/qmp.sock",server=on,wait=off \

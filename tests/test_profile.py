@@ -17,7 +17,7 @@ INSTALLER = "calamares rocket-base arch-install-scripts mkinitcpio-archiso".spli
 BANNED = "baloo-widgets kdeconnect cups avahi modemmanager archinstall".split()
 
 # Packages built locally into the [rocket] repo, not resolvable from remote repos.
-LOCAL = {"rocket-base"}
+LOCAL = {"rocket-base", "calamares"}
 
 
 def test_bootmodes_uefi_only():

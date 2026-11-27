@@ -40,3 +40,19 @@ make_branding_images() {
         -annotate +0-20 "Rocket OS" -fill '#FFFFFF' -font DejaVu-Sans -pointsize 24 \
         -annotate +0+50 "Built for gaming" "PNG32:$dir/welcome.png"
 }
+
+# check_links <root> <binary>...
+# Fails if any binary inside <root> has shared libraries that don't resolve there.
+check_links() {
+    local root=$1 bin missing rc=0
+    shift
+    for bin in "$@"; do
+        missing=$(chroot "$root" /usr/bin/ldd "$bin" 2>&1 | grep "not found" || true)
+        if [[ -n $missing ]]; then
+            echo "ERROR: $bin has unresolved libraries in $root:" >&2
+            echo "$missing" >&2
+            rc=1
+        fi
+    done
+    return $rc
+}

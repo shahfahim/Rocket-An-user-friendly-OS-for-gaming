@@ -65,6 +65,12 @@ wireplumber
 steam
 
 # --- Installer and Rocket ---
+# (calamares is built locally into [rocket]; these are tools its modules call)
+python
+rsync
+squashfs-tools
+ntfsprogs
+cryptsetup
 calamares
 arch-install-scripts
 rocket-base

@@ -1,5 +1,8 @@
 """Tests for scripts/lib/stage.sh (staging the repo for mkarchiso)."""
 import os
+import re
+
+import pytest
 import subprocess
 
 from conftest import ISO, REPO
@@ -56,3 +59,32 @@ def test_make_branding_images(tmp_path):
         assert data[:8] == b"\x89PNG\r\n\x1a\n", name
         w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
         assert (w, h) == size, name
+
+
+def _elf_needing_missing_lib(tmp_path):
+    """Build a binary linked against libghost.so, then delete the library."""
+    (tmp_path / "ghost.c").write_text("int ghost(void){return 0;}\n")
+    (tmp_path / "main.c").write_text("int ghost(void); int main(void){return ghost();}\n")
+    subprocess.run(["gcc", "-shared", "-fPIC", "-o", tmp_path / "libghost.so", tmp_path / "ghost.c"], check=True)
+    subprocess.run(["gcc", "-o", tmp_path / "needs-ghost", tmp_path / "main.c",
+                    f"-L{tmp_path}", "-lghost"], check=True)
+    (tmp_path / "libghost.so").unlink()
+    return tmp_path / "needs-ghost"
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="chroot needs root")
+def test_check_links_passes_for_healthy_binary():
+    r = run('check_links / /usr/bin/ls')
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="chroot needs root")
+def test_check_links_fails_for_missing_library(tmp_path):
+    exe = _elf_needing_missing_lib(tmp_path)
+    r = run(f'check_links / "{exe}"')
+    assert r.returncode != 0
+    assert "libghost.so" in r.stderr
+
+
+def test_build_checks_installer_links():
+    assert re.search(r"check_links .*airootfs.* /usr/bin/calamares", (REPO / "build.sh").read_text())
