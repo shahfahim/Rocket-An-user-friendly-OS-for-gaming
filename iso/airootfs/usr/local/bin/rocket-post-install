@@ -3,6 +3,12 @@
 # Turns the copied live image into a normal installed system.
 set -euo pipefail
 
+if [ "$(findmnt -no FSTYPE /)" != "btrfs" ]; then
+    echo "ERROR: Rocket OS must be installed on btrfs (found $(findmnt -no FSTYPE /))." >&2
+    echo "Go back and use 'Install alongside' or 'Replace a partition'." >&2
+    exit 1
+fi
+
 echo "Removing live-session files..."
 rm -f /etc/sudoers.d/rocket-live /etc/sddm.conf.d/autologin.conf
 rm -f /etc/systemd/system/rocket-live-user.service \

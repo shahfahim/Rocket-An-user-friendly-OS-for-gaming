@@ -308,3 +308,14 @@ def test_calamares_built_with_libparted():
     deps = re.search(r"^depends=\((.*?)\)", pkgbuild, re.M | re.S).group(1)
     assert "'parted'" in deps
     assert "configured without libparted" in pkgbuild  # package() guard against regressions
+
+
+def test_no_manual_partitioning():
+    # Manual mode defaults to ext4; Rocket OS needs btrfs (subvolumes, snapper, grub-btrfs).
+    # A manual ext4 install on the laptop failed in rocket-post-install ("chsnap not installed").
+    assert load(MODS / "partition.conf")["allowManualPartitioning"] is False
+
+
+def test_post_requires_btrfs_root():
+    text = POST.read_text()
+    assert re.search(r"findmnt -no FSTYPE /\)?\"? != btrfs|FSTYPE / *\)\" != \"btrfs\"", text)
