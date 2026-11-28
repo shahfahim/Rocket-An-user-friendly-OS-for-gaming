@@ -275,3 +275,13 @@ def test_installer_runtime_tools_in_image(tool):
 
 def test_keyboard_module_needs_no_aur_ckbcomp():
     assert "convertedKeymapPath" not in load(MODS / "keyboard.conf")
+
+
+def test_fstab_tmp_options_use_calamares_34_schema():
+    # 3.4's fstab module calls .get("tmpfs") / .get("options") on each entry; a list crashes it.
+    tmp = load(MODS / "fstab.conf")["tmpOptions"]
+    for key in ("default", "ssd"):
+        assert isinstance(tmp[key], dict), key
+        assert isinstance(tmp[key]["tmpfs"], bool)
+        assert isinstance(tmp[key]["options"], str)
+    assert tmp["ssd"] == {"tmpfs": True, "options": "defaults,noatime,mode=1777"}
