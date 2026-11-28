@@ -18,6 +18,7 @@ efibootmgr
 os-prober
 snapper
 grub-btrfs
+inotify-tools
 snap-pac
 zram-generator
 sbctl

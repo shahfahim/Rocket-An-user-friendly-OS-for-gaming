@@ -23,7 +23,7 @@ bash tests/install/run-install-vm.sh out/RocketOS-*.iso /var/tmp/rocket-vm/win.i
 | A6 | Boot Rocket OS | SDDM logs into Plasma as `tester` | |
 | A7 | `findmnt /` | `subvol=/@` and `compress=zstd:1` | |
 | A8 | `sudo snapper list` | Works; config `root` exists | |
-| A9 | `sudo pacman -S --noconfirm htop` | Creates a pre/post snapshot pair (`snapper list`) | |
+| A9 | `sudo pacman -Syu --noconfirm htop` | Creates a pre/post snapshot pair (`snapper list`) | |
 | A10 | `sudo grub-mkconfig -o /boot/grub/grub.cfg` | The `Rocket snapshots` submenu lists the snapshots | |
 | A11 | `pacman -Q calamares cachyos-calamares mkinitcpio-archiso` | All three "was not found" | |
 | A12 | `id rocket` | "no such user" | |

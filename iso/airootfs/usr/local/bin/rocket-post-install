@@ -18,6 +18,15 @@ rm -f /etc/systemd/system-generators/systemd-gpt-auto-generator
 rm -f /etc/mkinitcpio.conf.d/archiso.conf
 rm -rf /etc/calamares /usr/share/rocket/calamares
 
+echo "Restoring the full locale list..."
+# The live image's locale.gen only lists en_US. Rebuild glibc's commented list (as Arch's
+# glibc package does) so Calamares' localecfg (runs after us) can enable the user's region.
+{
+    echo "# Uncomment the locales you need, then run locale-gen."
+    sed 's/^/#/' /usr/share/i18n/SUPPORTED
+} > /etc/locale.gen
+sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+
 echo "Initialising pacman keyring..."
 # The live keyring lived on a tmpfs, so the target has none.
 pacman-key --init

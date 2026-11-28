@@ -9,6 +9,7 @@ Usage:
   qmp.py quit                    power off the VM
 """
 import json
+import time
 import socket
 import struct
 import sys
@@ -85,7 +86,10 @@ def main(argv):
                 q.cmd("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
     elif op == "type":
         for ch in " ".join(argv[2:]):
-            q.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in keys_for(ch)])
+            # send-key returns before the keys are released; wait out the hold time so a
+            # shifted key's release can't overlap the next key (that left Shift stuck).
+            q.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in keys_for(ch)], **{"hold-time": 30})
+            time.sleep(0.06)
     elif op == "key":
         q.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in argv[2].split("-")])
     elif op == "quit":

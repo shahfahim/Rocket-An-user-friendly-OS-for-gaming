@@ -285,3 +285,18 @@ def test_fstab_tmp_options_use_calamares_34_schema():
         assert isinstance(tmp[key]["tmpfs"], bool)
         assert isinstance(tmp[key]["options"], str)
     assert tmp["ssd"] == {"tmpfs": True, "options": "defaults,noatime,mode=1777"}
+
+
+def test_post_restores_full_locale_list():
+    # The archiso stub locale.gen only lists en_US, so Calamares' localecfg can't enable
+    # the user's region (e.g. bn_BD) and LC_* point at a locale that was never generated.
+    text = POST.read_text()
+    assert "/usr/share/i18n/SUPPORTED" in text
+    assert re.search(r"> /etc/locale.gen", text)
+    assert "en_US.UTF-8 UTF-8" in text
+
+
+def test_grub_btrfsd_has_inotify_tools():
+    # grub-btrfsd exits at boot without inotifywait (optional dependency of grub-btrfs).
+    from conftest import read_packages
+    assert "inotify-tools" in read_packages()
