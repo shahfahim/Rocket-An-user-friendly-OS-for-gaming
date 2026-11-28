@@ -21,13 +21,15 @@ rm -f "$state/qmp.sock"
 display=(-display gtk)
 [[ $mode == --headless ]] && display=(-display none)
 
+# cache=none (O_DIRECT): guest disk I/O bypasses the WSL page cache, so the WSL VM
+# doesn't balloon and push the Windows page file (which may sit on a full C:).
 boot=()
-[[ $iso != --disk-only ]] && boot=(-cdrom "$iso")
+[[ $iso != --disk-only ]] && boot=(-drive file="$iso",media=cdrom,readonly=on,cache=none,aio=native)
 
 exec qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -m 4G -smp 4 \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
     -drive if=pflash,format=raw,file="$vars" \
-    -drive file="$disk",format=raw,if=none,id=d0 -device nvme,drive=d0,serial=rocket0 \
+    -drive file="$disk",format=raw,if=none,id=d0,cache=none,aio=native -device nvme,drive=d0,serial=rocket0 \
     "${boot[@]}" \
     -vga std -device qemu-xhci -device usb-tablet -device usb-kbd \
     -nic user,model=virtio-net-pci \
