@@ -167,3 +167,11 @@ def test_live_initramfs_hooks_have_no_bios_or_pxe_parts():
     hooks = bash_array((AIROOT / "etc/mkinitcpio.conf.d/archiso.conf").read_text(), "HOOKS")
     assert "archiso" in hooks and "archiso_loop_mnt" in hooks
     assert not [h for h in hooks if h == "memdisk" or h.startswith("archiso_pxe")]
+
+
+def test_live_entry_keeps_boot_medium_mounted():
+    # archiso's copytoram=auto copies the image to RAM on USB boots with >~5 GB free RAM
+    # and unmounts /run/archiso/bootmnt; Calamares unpackfs reads airootfs.sfs and the
+    # kernel from there, so the install failed on the real 16 GB laptop.
+    text = (ISO / "efiboot/loader/entries/01-rocket-live.conf").read_text()
+    assert "copytoram=n" in text.split("options", 1)[1]
