@@ -300,3 +300,11 @@ def test_grub_btrfsd_has_inotify_tools():
     # grub-btrfsd exits at boot without inotifywait (optional dependency of grub-btrfs).
     from conftest import read_packages
     assert "inotify-tools" in read_packages()
+
+
+def test_calamares_built_with_libparted():
+    # Without libparted the welcome module silently skips the 40 GB storage requirement.
+    pkgbuild = (REPO / "packages/calamares/PKGBUILD").read_text()
+    deps = re.search(r"^depends=\((.*?)\)", pkgbuild, re.M | re.S).group(1)
+    assert "'parted'" in deps
+    assert "configured without libparted" in pkgbuild  # package() guard against regressions

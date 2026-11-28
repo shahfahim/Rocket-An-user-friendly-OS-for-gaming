@@ -16,6 +16,7 @@ depends=(
   'kcoreaddons'
   'kpmcore'
   'libpwquality'
+  'parted'  # welcome's storage requirement check needs libparted
   'qt6-declarative'
   'qt6-svg'
   'yaml-cpp'
@@ -87,4 +88,9 @@ build() {
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
+  # Fail loudly if the welcome module lost its storage check (no libparted at build time).
+  if grep -q "configured without libparted" "$pkgdir"/usr/lib/calamares/modules/welcome/*.so; then
+    echo "ERROR: welcome module built without libparted; storage requirement would be skipped" >&2
+    return 1
+  fi
 }
