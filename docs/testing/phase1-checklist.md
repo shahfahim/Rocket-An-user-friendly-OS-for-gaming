@@ -15,22 +15,22 @@ bash tests/install/run-install-vm.sh out/RocketOS-*.iso /var/tmp/rocket-vm/win.i
 
 | # | Step | Expected | Result |
 |---|------|----------|--------|
-| A1 | Boot the ISO | "Rocket OS live (UEFI)" entry, then the Plasma desktop logs in automatically as `rocket` | |
-| A2 | Open "Install Rocket OS" on the desktop | Calamares opens with Rocket branding | |
-| A3 | Partitions page | "Install alongside" is preselected; the slider shrinks the `Windows` NTFS partition | |
-| A4 | Finish the install (user `tester`) | Completes with no error dialog | |
-| A5 | Reboot and remove the ISO | GRUB menu lists `Rocket OS`, `Rocket snapshots` (after the first snapshot) and a Windows entry | |
-| A6 | Boot Rocket OS | SDDM logs into Plasma as `tester` | |
-| A7 | `findmnt /` | `subvol=/@` and `compress=zstd:1` | |
-| A8 | `sudo snapper list` | Works; config `root` exists | |
-| A9 | `sudo pacman -Syu --noconfirm htop` | Creates a pre/post snapshot pair (`snapper list`) | |
-| A10 | `sudo grub-mkconfig -o /boot/grub/grub.cfg` | The `Rocket snapshots` submenu lists the snapshots | |
-| A11 | `pacman -Q calamares cachyos-calamares mkinitcpio-archiso` | All three "was not found" | |
-| A12 | `id rocket` | "no such user" | |
-| A13 | `balooctl6 status` | Indexing is disabled | |
-| A14 | `cat /etc/os-release` | `NAME="Rocket OS"` | |
-| A15 | `zramctl` | One zram device, about half of RAM, zstd | |
-| A16 | `sudo pacman -Sy` | Syncs `cachyos`, `core`, `extra`, `multilib` with no key errors | |
+| A1 | Boot the ISO | "Rocket OS live (UEFI)" entry, then the Plasma desktop logs in automatically as `rocket` || ✅ 2026-11-28 |
+| A2 | Open "Install Rocket OS" on the desktop | Calamares opens with Rocket branding || ✅ |
+| A3 | Partitions page | "Install alongside" is preselected; the slider shrinks the `Windows` NTFS partition || ✅ NTFS 100 GB → 50 GB, existing ESP reused |
+| A4 | Finish the install (user `tester`) | Completes with no error dialog || ✅ after fixing fstab.conf (c1bab3c) |
+| A5 | Reboot and remove the ISO | GRUB menu lists `Rocket OS`, `Rocket snapshots` (after the first snapshot) and a Windows entry || ✅ `Rocket OS Linux`, `Windows Boot Manager (fallback)`, `Rocket snapshots` after A9. GRUB 2.16 also lists firmware "EFI BootNext" entries |
+| A6 | Boot Rocket OS | SDDM logs into Plasma as `tester` || ✅ |
+| A7 | `findmnt /` | `subvol=/@` and `compress=zstd:1` || ✅ |
+| A8 | `sudo snapper list` | Works; config `root` exists || ✅ |
+| A9 | `sudo pacman -Syu --noconfirm htop` | Creates a pre/post snapshot pair (`snapper list`) || ✅ snapshots 1 (pre) and 2 (post) |
+| A10 | `sudo grub-mkconfig -o /boot/grub/grub.cfg` | The `Rocket snapshots` submenu lists the snapshots || ✅ after adding inotify-tools (3cc2769) |
+| A11 | `pacman -Q calamares cachyos-calamares mkinitcpio-archiso` | All three "was not found" || ✅ |
+| A12 | `id rocket` | "no such user" || ✅ |
+| A13 | `balooctl6 status` | Indexing is disabled || ✅ |
+| A14 | `cat /etc/os-release` | `NAME="Rocket OS"` || ✅ |
+| A15 | `zramctl` | One zram device, about half of RAM, zstd || ✅ 1.9 GB on a 4 GB VM, zstd |
+| A16 | `sudo pacman -Sy` | Syncs `cachyos`, `core`, `extra`, `multilib` with no key errors || ✅ |
 
 **Negative test:** a 30 GB disk (smaller than the 40 GB requirement):
 
@@ -40,6 +40,8 @@ sgdisk --backup=/var/tmp/rocket-vm/small.before /var/tmp/rocket-vm/small.img
 ```
 
 Boot the ISO with `small.img` and open the installer. Expected: the welcome page says there isn't enough storage and blocks Next. Afterwards, `sgdisk --backup=…after` followed by `cmp` shows the partition table is unchanged.
+
+**Result (2026-11-28):** ✗ on the first run. A 30 GB disk got through because Calamares was built without libparted, which skips the storage check. Fixed in 6feb165. Re-test ✅: the welcome page says "There is not enough drive space. At least 40 GiB is required." and Next is disabled. A 100 GB disk still passes.
 
 ## B. Real laptop: live USB only (ASUS Vivobook 14 M1405YA)
 
